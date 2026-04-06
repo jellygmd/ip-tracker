@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SYSTEM TRACE</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: monospace;
+    background: black;
+    color: #00ffcc;
+    overflow: hidden;
+}
+
+canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: -1;
+}
+
+.container {
+    text-align: center;
+    margin-top: 80px;
+}
+
+.card {
+    background: rgba(0,0,0,0.85);
+    padding: 25px;
+    border-radius: 15px;
+    display: inline-block;
+    box-shadow: 0 0 30px #00ffcc;
+    width: 400px;
+}
+
+.terminal {
+    text-align: left;
+    height: 150px;
+    overflow-y: auto;
+    background: black;
+    padding: 10px;
+    margin: 15px 0;
+    border: 1px solid #00ffcc;
+    font-size: 14px;
+}
+
+.progress-bar {
+    width: 100%;
+    background: #111;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 10px 0;
+}
+
+.progress {
+    height: 10px;
+    width: 0%;
+    background: #00ffcc;
+}
+</style>
+</head>
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div class="container">
+<div class="card">
+
+<h1>⚠ SYSTEM TRACE ⚠</h1>
+
+<div class="progress-bar">
+    <div class="progress" id="progress"></div>
+</div>
+
+<div class="terminal" id="terminal"></div>
+
+<div id="final" style="display:none;">
+    <p id="ip"></p>
+    <p id="location"></p>
+    <p id="coords"></p>
+</div>
+
+</div>
+</div>
+
+<script>
+const terminal = document.getElementById("terminal");
+
+function log(text) {
+    const line = document.createElement("div");
+    terminal.appendChild(line);
+
+    let i = 0;
+    const interval = setInterval(() => {
+        line.innerHTML += text[i];
+        i++;
+        if (i >= text.length) clearInterval(interval);
+    }, 20);
+
+    terminal.scrollTop = terminal.scrollHeight;
+}
+
+let progress = 0;
+const bar = document.getElementById("progress");
+
+const steps = [
+    "Initializing trace...",
+    "Bypassing firewall...",
+    "Accessing ISP...",
+    "Decrypting packets...",
+    "Locating device...",
+    "Finalizing..."
+];
+
+let stepIndex = 0;
+
+const interval = setInterval(() => {
+    progress += Math.random() * 15;
+    bar.style.width = progress + "%";
+
+    if (stepIndex < steps.length && progress > stepIndex * 15) {
+        log(steps[stepIndex]);
+        stepIndex++;
+    }
+
+    if (progress >= 100) {
+        clearInterval(interval);
+        finish();
+    }
+}, 500);
+
+function finish() {
+    log("ACCESS GRANTED");
+
+    fetch("https://api.ipify.org?format=json")
+    .then(res => res.json())
+    .then(ipData => {
+        document.getElementById("final").style.display = "block";
+        document.getElementById("ip").innerText = "IP: " + ipData.ip;
+
+        fetch("https://ipapi.co/" + ipData.ip + "/json/")
+        .then(res => res.json())
+        .then(data => {
+            document.getElementById("location").innerText =
+                "Location: " + data.city + ", " + data.region + ", " + data.country_name;
+
+            document.getElementById("coords").innerText =
+                "Coordinates: " + data.latitude + ", " + data.longitude;
+        })
+        .catch(() => {
+            document.getElementById("location").innerText = "Location: unavailable";
+        });
+    });
+}
+
+// Matrix effect
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+
+canvas.height = window.innerHeight;
+canvas.width = window.innerWidth;
+
+const letters = "01";
+const fontSize = 14;
+const columns = canvas.width / fontSize;
+
+const drops = [];
+for (let i = 0; i < columns; i++) drops[i] = 1;
+
+function draw() {
+    ctx.fillStyle = "rgba(0,0,0,0.05)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    ctx.fillStyle = "#00ffcc";
+    ctx.font = fontSize + "px monospace";
+
+    for (let i = 0; i < drops.length; i++) {
+        const text = letters[Math.floor(Math.random()*letters.length)];
+        ctx.fillText(text, i*fontSize, drops[i]*fontSize);
+
+        if (drops[i]*fontSize > canvas.height && Math.random() > 0.975)
+            drops[i] = 0;
+
+        drops[i]++;
+    }
+}
+
+setInterval(draw, 33);
+</script>
+
+</body>
+</html>
